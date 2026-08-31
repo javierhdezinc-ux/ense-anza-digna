@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>Enseñanza Digna</title>
+<meta name="theme-color" content="#0B2A4A"/>
+<style>
+:root{
+  --navy:#0B2A4A; --green:#2F9E6A; --cream:#F7F4EE; --ink:#122033; --mute:#5C6B7A;
+  --card:#fff; --line:#E4E8EE; --red:#C0392B;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto;background:var(--navy);color:var(--ink);min-height:100dvh}
+.app{max-width:430px;margin:0 auto;min-height:100dvh;background:var(--cream);display:flex;flex-direction:column}
+header{background:var(--navy);color:#fff;padding:18px 18px 14px}
+header .brand{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+header h1{margin:6px 0 0;font-size:1.35rem;font-weight:650}
+header p{margin:4px 0 0;opacity:.8;font-size:.9rem}
+main{flex:1;padding:14px 14px 92px;overflow:auto}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 8px 24px rgba(11,42,74,.08)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{font-size:.72rem;padding:4px 8px;border-radius:999px;background:#E8F6EF;color:#1B6B45;font-weight:700}
+.pill.bad{background:#FDECEC;color:var(--red)}
+.pill.warn{background:#FFF4D6;color:#8A5A00}
+h2{font-size:1.05rem;margin:0 0 8px}
+.muted{color:var(--mute);font-size:.9rem;line-height:1.45}
+button,.btn{display:block;width:100%;border:0;border-radius:12px;padding:12px;font-weight:700;font-size:1rem;cursor:pointer}
+.primary{background:var(--navy);color:#fff}
+.green{background:var(--green);color:#fff}
+.ghost{background:#E8EEF4;color:var(--navy)}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 1fr;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+.nav button{background:transparent;color:var(--mute);font-size:.78rem;padding:8px 4px}
+.nav button.on{color:var(--navy)}
+.item{padding:10px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.sign{height:86px;border:1px dashed #C5CED6;border-radius:12px;background:#FAFBFC}
+.hide{display:none}
+a{color:var(--navy)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">Enseñanza Digna</div>
+    <h1 id="title">Hoy</h1>
+    <p id="sub">Sofía Hernández · 4º de primaria</p>
+  </header>
+  <main id="view"></main>
+  <nav class="nav">
+    <button id="n-hoy" class="on" onclick="go('hoy')">Hoy</button>
+    <button id="n-escuela" onclick="go('escuela')">Escuela</button>
+    <button id="n-ayuda" onclick="go('ayuda')">Ayuda</button>
+  </nav>
+</div>
+<script>
+var ALMA = 'https://usalma.app/secretaria-demo.html?from=ensenanza-digna';
+function go(tab){
+  ['hoy','escuela','ayuda'].forEach(function(t){
+    document.getElementById('n-'+t).className = t===tab ? 'on' : '';
+  });
+  document.getElementById('title').textContent = tab==='hoy'?'Hoy': tab==='escuela'?'Escuela':'Ayuda';
+  if(tab==='hoy') viewHoy();
+  if(tab==='escuela') viewEscuela();
+  if(tab==='ayuda') viewAyuda();
+}
+function viewHoy(){
+  document.getElementById('view').innerHTML =
+    '<div class="card"><div class="row"><strong>Estado de hoy</strong><span class="pill bad">1 falta</span></div>'+
+    '<p class="muted" style="margin:8px 0 0">Sofía no asistió el lunes 1 de septiembre. El maestro ya registró la falta.</p></div>'+
+    '<div class="card"><div class="row"><strong>Conducta</strong><span class="pill">Reconocimiento</span></div>'+
+    '<p class="muted" style="margin:8px 0 0">Participó con respeto en la lectura en voz alta.</p></div>'+
+    '<div class="card"><h2>Memo por firmar</h2><p class="muted">Junta de padres · viernes 8:00. La escuela pide acuse de recibido.</p>'+
+    '<button class="primary" onclick="viewMemo()">Firmar recibido</button></div>'+
+    '<div class="card"><p class="muted">Esto reemplaza el grupo de WhatsApp oficial. Un canal. Un hijo. Lo urgente, primero.</p></div>';
+}
+function viewMemo(){
+  document.getElementById('title').textContent = 'Firmar';
+  document.getElementById('view').innerHTML =
+    '<div class="card"><h2>Junta de padres</h2><p class="muted">Viernes 8:00. Auditorio. Tema: convivencia y prevención. Al firmar, la escuela queda enterada de que usted recibió el aviso.</p>'+
+    '<p class="muted">Escriba su nombre como firma.</p>'+
+    '<input id="firma" placeholder="Nombre del padre o tutor" style="width:100%;padding:12px;border-radius:12px;border:1px solid #C5CED6;margin:8px 0"/>'+
+    '<button class="green" onclick="firmar()">Confirmar recibido</button>'+
+    '<button class="ghost" style="margin-top:8px" onclick="go(\'hoy\')">Volver</button></div>';
+}
+function firmar(){
+  var n = (document.getElementById('firma').value||'').trim();
+  if(n.length<5){ alert('Escriba el nombre completo.'); return; }
+  document.getElementById('view').innerHTML =
+    '<div class="card"><h2>Recibido</h2><p class="muted">Firmó '+n+' · '+new Date().toLocaleString('es-MX')+'. La dirección ya lo ve.</p>'+
+    '<button class="primary" onclick="go(\'hoy\')">Listo</button></div>';
+}
+function viewEscuela(){
+  document.getElementById('view').innerHTML =
+    '<div class="card"><h2>Boleta</h2>'+
+    item('Español','9.2','Aprobado')+
+    item('Matemáticas','8.4','Aprobado')+
+    item('Ciencias','8.8','Aprobado')+
+    item('Inglés','7.9','Aprobado')+
+    '</div>'+
+    '<div class="card"><h2>Calendario</h2><p class="muted">8 sep · Junta de padres<br/>12 sep · Evaluación de lectura<br/>No hay más ruido. Solo lo que importa este mes.</p></div>';
+}
+function item(m,c,s){
+  return '<div class="item row"><span>'+m+'</span><strong>'+c+' · '+s+'</strong></div>';
+}
+function viewAyuda(){
+  var ok = localStorage.getItem('ed_consent')==='1';
+  var body = ok
+    ? '<p class="muted">Alma es el consultorio. Aquí no hay terapia automática ni diagnóstico por IA. Un profesional con cédula. El padre entra con el menor, o agenda para él.</p>'+
+      '<a class="btn green" href="'+ALMA+'" style="text-align:center;text-decoration:none">Abrir consultorio Alma</a>'+
+      '<p class="muted" style="margin-top:10px">Si hay emergencia, cuelgue esta app y marque 911 o 988. Enseñanza Digna no es línea de crisis.</p>'
+    : '<p class="muted">Antes de un profesional: usted es el tutor. Esto no sustituye a la escuela ni a un hospital. En México y en otros países el profesional puede actuar como consejería según su cédula y jurisdicción.</p>'+
+      '<label class="muted"><input id="c1" type="checkbox"/> Soy padre, madre o tutor de Sofía.</label><br/>'+
+      '<label class="muted"><input id="c2" type="checkbox"/> Entiendo que no es una urgencia médica.</label>'+
+      '<button class="primary" style="margin-top:12px" onclick="consentir()">Continuar a Alma</button>';
+  document.getElementById('view').innerHTML =
+    '<div class="card"><h2>Consejo de un profesional</h2>'+body+'</div>'+
+    '<div class="card"><p class="muted">La IA de esta app no detecta adicciones ni bullying. Si un maestro ve algo grave, lo anota en Conducta y usted decide si abre Ayuda.</p></div>';
+}
+function consentir(){
+  if(!document.getElementById('c1').checked || !document.getElementById('c2').checked){
+    alert('Marque las dos casillas.'); return;
+  }
+  localStorage.setItem('ed_consent','1');
+  viewAyuda();
+}
+viewHoy();
+</script>
+</body>
+</html>
